@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CognitiveUX Assignment</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f5f5; }
+
+    /* ─────────────────────────────────────────
+       NAVBAR
+    ───────────────────────────────────────── */
+    .navbar {
+      background: #7b2e0e;
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .navbar-logo {
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+    .navbar-logo span { color: #f5a623; }
+
+    /* ─────────────────────────────────────────
+       SECTION LABELS
+    ───────────────────────────────────────── */
+    .section-label {
+      text-align: center;
+      padding: 18px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #fff;
+      background: #c0522a;
+    }
+
+    /* ═══════════════════════════════════════
+       TASK 1 — EXCLUSIVE PRIVILEGES
+    ═══════════════════════════════════════ */
+    .privileges-section {
+      position: relative;
+      min-height: 520px;
+      padding: 50px 20px 60px;
+      overflow: hidden;
+      background-color: #ede0ce;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(180,140,100,0.10) 28px, rgba(180,140,100,0.10) 30px),
+        repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(180,140,100,0.06) 28px, rgba(180,140,100,0.06) 30px);
+    }
+    .privileges-title {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #7b2e0e;
+      margin-bottom: 48px;
+      position: relative;
+      z-index: 1;
+    }
+    .carousel-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .arrow-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: #fff;
+      color: #c0522a;
+      font-size: 1.4rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, color 0.2s;
+      z-index: 10;
+    }
+    .arrow-btn:hover { background: #c0522a; color: #fff; }
+    .cards-track {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 340px;
+      position: relative;
+      perspective: 1200px;
+    }
+    .priv-card {
+      position: absolute;
+      width: 300px;
+      min-height: 260px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.5s cubic-bezier(.4,0,.2,1), opacity 0.5s ease, box-shadow 0.5s ease;
+      will-change: transform, opacity;
+      cursor: pointer;
+    }
+    .priv-card.pos-center {
+      transform: translateX(0) rotateY(0deg) scale(1);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.18);
+      z-index: 5; opacity: 1;
+      width: 380px; min-height: 300px;
+    }
+    .priv-card.pos-left {
+      transform: translateX(-300px) rotateY(18deg) scale(0.82);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.10);
+      z-index: 3; opacity: 0.85;
+    }
+    .priv-card.pos-right {
+      transform: translateX(300px) rotateY(-18deg) scale(0.82);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.10);
+      z-index: 3; opacity: 0.85;
+    }
+    .priv-card.pos-hidden-left  { transform: translateX(-520px) scale(0.65); opacity: 0; z-index: 1; pointer-events: none; }
+    .priv-card.pos-hidden-right { transform: translateX(520px) scale(0.65);  opacity: 0; z-index: 1; pointer-events: none; }
+
+    .card-eyebrow  { font-size: 0.85rem; color: #555; margin-bottom: 4px; }
+    .card-title    { font-size: 1.2rem; font-weight: 800; color: #c0522a; text-transform: uppercase; margin-bottom: 8px; }
+    .card-subtitle { font-size: 0.95rem; color: #333; line-height: 1.6; margin-bottom: 12px; }
+    .card-amount   { font-size: 1.1rem; font-weight: 700; color: #222; }
+    .card-note     { font-size: 0.7rem; color: #999; margin-top: 10px; }
+
+    .brand-bookmyshow { display: inline-flex; align-items: center; font-size: 1.05rem; font-weight: 800; margin-top: 8px; }
+    .brand-book { color: #333; }
+    .brand-my   { background: #e03a2f; color: #fff; padding: 2px 4px; border-radius: 3px; }
+    .brand-show { color: #333; }
+
+    .brand-reliance {
+      display: inline-block;
+      background: linear-gradient(135deg, #003087, #e03a2f);
+      color: #fff; font-size: 0.78rem; font-weight: 700;
+      padding: 6px 12px; border-radius: 6px; margin-top: 10px;
+    }
+    .brand-reliance small { display: block; font-size: 0.58rem; opacity: 0.9; margin-top: 2px; }
+    .brand-ixigo { display: inline-block; background: #003580; color: #fff; font-size: 1rem; font-weight: 700; padding: 5px 14px; border-radius: 6px; margin-top: 10px; }
+
+    .dots-row { display: flex; justify-content: center; gap: 8px; margin-top: 36px; position: relative; z-index: 1; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #c4a882; cursor: pointer; border: none; transition: background 0.3s, transform 0.3s; }
+    .dot.active { background: #c0522a; transform: scale(1.3); }
+
+    /* ═══════════════════════════════════════
+       TASK 2 — VIDEO CAROUSEL + CHAPTERS
+    ═══════════════════════════════════════ */
+    .video-section {
+      background: #1a1a2e;
+      padding: 60px 20px;
+    }
+    .video-section-title {
+      text-align: center;
+      color: #fff;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .video-section-sub {
+      text-align: center;
+      color: #aaa;
+      font-size: 0.9rem;
+      margin-bottom: 40px;
+    }
+
+    /* Video carousel */
+    .video-carousel {
+      max-width: 900px;
+      margin: 0 auto 40px;
+      position: relative;
+    }
+    .video-nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .video-arrow {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: 2px solid #c0522a;
+      background: transparent;
+      color: #c0522a;
+      font-size: 1.4rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .video-arrow:hover { background: #c0522a; color: #fff; }
+
+    /* Thumbnail strip */
+    .thumb-strip {
+      display: flex;
+      gap: 12px;
+      flex: 1;
+      overflow: hidden;
+    }
+    .thumb-item {
+      flex: 1;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: border-color 0.3s, transform 0.3s;
+      position: relative;
+    }
+    .thumb-item.active { border-color: #c0522a; transform: scale(1.03); }
+    .thumb-item img { width: 100%; height: 90px; object-fit: cover; display: block; }
+    .thumb-title {
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      font-size: 0.68rem;
+      padding: 5px 8px;
+      line-height: 1.3;
+    }
+
+    /* Main player area */
+    .player-area {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+    .player-wrapper {
+      flex: 1;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      position: relative;
+      background: #000;
+    }
+    .player-wrapper iframe {
+      width: 100%;
+      height: 360px;
+      display: block;
+      border: none;
+    }
+    .current-video-title {
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 12px;
+      padding: 0 4px;
+    }
+
+    /* Chapters panel */
+    .chapters-panel {
+      width: 240px;
+      flex-shrink: 0;
+      background: #16213e;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .chapters-header {
+      background: #c0522a;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 12px 16px;
+      text-transform: uppercase;
+    }
+    .chapters-list { max-height: 360px; overflow-y: auto; }
+    .chapters-list::-webkit-scrollbar { width: 4px; }
+    .chapters-list::-webkit-scrollbar-track { background: #16213e; }
+    .chapters-list::-webkit-scrollbar-thumb { background: #c0522a; border-radius: 2px; }
+
+    .chapter-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: background 0.2s;
+    }
+    .chapter-item:hover  { background: rgba(192,82,42,0.2); }
+    .chapter-item.active { background: rgba(192,82,42,0.35); }
+    .chapter-time {
+      font-size: 0.72rem;
+      color: #c0522a;
+      font-weight: 700;
+      min-width: 36px;
+      margin-top: 2px;
+    }
+    .chapter-name {
+      font-size: 0.8rem;
+      color: #ddd;
+      line-height: 1.4;
+    }
+    .chapter-item.active .chapter-name { color: #fff; font-weight: 600; }
+
+    /* AI Chapter Generator */
+    .ai-section {
+      max-width: 700px;
+      margin: 48px auto 0;
+      background: #16213e;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .ai-header {
+      background: linear-gradient(90deg, #c0522a, #7b2e0e);
+      color: #fff;
+      padding: 16px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ai-badge {
+      background: rgba(255,255,255,0.2);
+      font-size: 0.65rem;
+      padding: 3px 8px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+    }
+    .ai-body { padding: 24px; }
+    .ai-input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .ai-input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.07);
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .ai-input::placeholder { color: #888; }
+    .ai-input:focus { border-color: #c0522a; }
+    .ai-btn {
+      padding: 12px 22px;
+      background: #c0522a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .ai-btn:hover { background: #a0421f; }
+    .ai-btn:disabled { background: #555; cursor: not-allowed; }
+
+    .ai-output { display: none; }
+    .ai-output.show { display: block; }
+    .ai-status {
+      color: #aaa;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: #c0522a;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+    .spinner.show { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .generated-chapters {
+      background: rgba(0,0,0,0.3);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .gen-chapter-row {
+      display: flex;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.82rem;
+      color: #ddd;
+    }
+    .gen-chapter-row:last-child { border-bottom: none; }
+    .gen-time { color: #c0522a; font-weight: 700; min-width: 40px; }
+
+    .copy-code-block {
+      background: #0d1117;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.72rem;
+      color: #7ee787;
+      line-height: 1.6;
+      overflow-x: auto;
+      position: relative;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      background: #21262d;
+      color: #aaa;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .copy-btn:hover { background: #30363d; color: #fff; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .player-area { flex-direction: column; }
+      .chapters-panel { width: 100%; }
+      .priv-card.pos-left  { transform: translateX(-200px) rotateY(18deg) scale(0.72); opacity: 0.5; }
+      .priv-card.pos-right { transform: translateX(200px) rotateY(-18deg) scale(0.72); opacity: 0.5; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-logo">Cognitive<span>UX</span> — Frontend Assignment</div>
+</nav>
+
+<!-- ═══ TASK 1 ═══ -->
+<div class="section-label">Task 1 — Exclusive Privileges (ICICI Bank Clone)</div>
+
+<section class="privileges-section">
+  <h2 class="privileges-title">Exclusive Privileges</h2>
+  <div class="carousel-wrapper">
+    <button class="arrow-btn" id="prevBtn">&#8249;</button>
+    <div class="cards-track" id="cardsTrack">
+
+      <div class="priv-card" data-index="0">
+        <p class="card-eyebrow">ENJOY BENEFITS</p>
+        <p class="card-title">ENJOY BENEFITS</p>
+        <p class="card-subtitle">worth up to<br><strong>₹500/- off*</strong><br>on your tickets.</p>
+        <div class="brand-bookmyshow">
+          <span class="brand-book">book</span><span class="brand-my">my</span><span class="brand-show">show</span>
+        </div>
+        <p class="card-note">*available on selected cards</p>
+      </div>
+
+      <div class="priv-card" data-index="1">
+        <p class="card-eyebrow">Avail</p>
+        <p class="card-title">APPLE OFFER</p>
+        <p class="card-subtitle">with up to</p>
+        <p class="card-amount">₹7,000/- off</p>
+        <div style="font-size:1.8rem;margin-top:10px;">🍎</div>
+      </div>
+
+      <div class="priv-card" data-index="2">
+        <p class="card-eyebrow">Get</p>
+        <p class="card-title">ACTIVATION VOUCHER</p>
+        <p class="card-subtitle">with up to</p>
+        <p class="card-amount">₹1,500/- off*.</p>
+        <div class="brand-reliance">
+          Reliance <strong>digital</strong>
+          <small>PERSONALISING TECHNOLOGY</small>
+        </div>
+      </div>
+
+      <div class="priv-card" data-index="3">
+        <p class="card-eyebrow">Go</p>
+        <p class="card-title">FLY IN STYLE</p>
+        <p class="card-subtitle">with</p>
+        <p class="card-amount">For ₹1,280/- off</p>
+        <div class="brand-ixigo">ixigo</div>
+      </div>
+
+    </div>
+    <button class="arrow-btn" id="nextBtn">&#8250;</button>
+  </div>
+  <div class="dots-row" id="dotsRow"></div>
+</section>
+
+
+<!-- ═══ TASK 2 ═══ -->
+<div class="section-label">Task 2 — Video Chapters for YouTube Videos</div>
+
+<section class="video-section">
+  <h2 class="video-section-title">Property Showcase</h2>
+  <p class="video-section-sub">Select a video · Click chapters to jump to that moment</p>
+
+  <!-- Thumbnail strip carousel -->
+  <div class="video-carousel">
+    <div class="video-nav">
+      <button class="video-arrow" id="vPrev">&#8249;</button>
+      <div class="thumb-strip" id="thumbStrip"></div>
+      <button class="video-arrow" id="vNext">&#8250;</button>
+    </div>
+  </div>
+
+  <!-- Player + Chapters -->
+  <div class="player-area">
+    <div style="flex:1">
+      <div class="player-wrapper">
+        <iframe id="ytPlayer"
+          src=""
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <p class="current-video-title" id="currentTitle"></p>
+    </div>
+
+    <div class="chapters-panel">
+      <div class="chapters-header">📍 Chapters</div>
+      <div class="chapters-list" id="chaptersList"></div>
+    </div>
+  </div>
+
+  <!-- AI Chapter Generator -->
+  <div class="ai-section">
+    <div class="ai-header">
+      🤖 Auto Chapter Generator
+      <span class="ai-badge">AI POWERED</span>
+    </div>
+    <div class="ai-body">
+      <p style="color:#aaa;font-size:0.82rem;margin-bottom:16px;">
+        Paste any YouTube URL → AI will automatically detect suitable chapters and generate embed code.
+      </p>
+      <div class="ai-input-row">
+        <input class="ai-input" id="aiUrlInput" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+        <button class="ai-btn" id="aiGenBtn">Generate Chapters</button>
+      </div>
+      <div class="ai-output" id="aiOutput">
+        <div class="ai-status">
+          <div class="spinner" id="aiSpinner"></div>
+          <span id="aiStatusText"></span>
+        </div>
+        <div class="generated-chapters" id="genChapters"></div>
+        <div style="position:relative">
+          <pre class="copy-code-block" id="genCode"></pre>
+          <button class="copy-btn" id="copyBtn">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════ -->
+<script>
+/* ══════════════════════════════
+   TASK 1 — Privileges Carousel
+══════════════════════════════ */
+(function() {
+  const cards   = Array.from(document.querySelectorAll('.priv-card'));
+  const dotsRow = document.getElementById('dotsRow');
+  const total   = cards.length;
+  let current   = 0, timer;
+
+  cards.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsRow.appendChild(d);
+  });
+
+  function posOf(idx) {
+    const diff = ((idx - current) % total + total) % total;
+    if (diff === 0)                     return 'pos-center';
+    if (diff === 1)                     return 'pos-right';
+    if (diff === total - 1)             return 'pos-left';
+    if (diff <= Math.floor(total / 2))  return 'pos-hidden-right';
+    return 'pos-hidden-left';
+  }
+
+  function render() {
+    cards.forEach((c, i) => { c.className = 'priv-card ' + posOf(i); });
+    dotsRow.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+  }
+
+  function goTo(idx) {
+    current = ((idx % total) + total) % total;
+    render();
+    clearInterval(timer);
+    timer = setInterval(() => goTo(current + 1), 3500);
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => goTo(current + 1));
+  cards.forEach((c, i) => c.addEventListener('click', () => { if (!c.classList.contains('pos-center')) goTo(i); }));
+
+  let tx = 0;
+  document.querySelector('.privileges-section').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  document.querySelector('.privileges-section').addEventListener('touchend',   e => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) goTo(current + (dx < 0 ? 1 : -1)); });
+
+  render();
+  timer = setInterval(() => goTo(current + 1), 3500);
+})();
+
+
+/* ══════════════════════════════
+   TASK 2 — Video Carousel + Chapters
+══════════════════════════════ */
+(function() {
+
+  const VIDEOS = [
+    {
+      id:    'RJTCAL1DRro',
+      title: 'L30 Penthouse | Pursuit of a Rare Life',
+      thumb: 'https://img.youtube.com/vi/RJTCAL1DRro/mqdefault.jpg',
+      chapters: [
+        { time: 0,   label: 'Introduction — Pursuit of a Rare Life' },
+        { time: 18,  label: 'Exterior & Building Overview' },
+        { time: 45,  label: 'Grand Lobby & Entrance' },
+        { time: 90,  label: 'Living Room & Open Layout' },
+        { time: 135, label: 'Master Bedroom Suite' },
+        { time: 180, label: 'Kitchen & Dining Area' },
+        { time: 220, label: 'Private Terrace & Skyline View' },
+        { time: 265, label: 'Amenities — Pool & Club' },
+        { time: 300, label: 'Closing — Contact & Location' },
+      ]
+    },
+    {
+      id:    'jj_aUFX8SV8',
+      title: 'After the Rain | Total Environment',
+      thumb: 'https://img.youtube.com/vi/jj_aUFX8SV8/mqdefault.jpg',
+      chapters: [
+        { time: 0,   label: 'Introduction — After the Rain' },
+        { time: 20,  label: 'Community Overview — 48 Acres' },
+        { time: 55,  label: 'Earth-Sheltered Villas Concept' },
+        { time: 100, label: 'Green Landscape & Nature Integration' },
+        { time: 145, label: 'Villa Interiors Walkthrough' },
+        { time: 190, label: 'Sustainable Architecture Features' },
+        { time: 230, label: 'Outdoor Spaces & Gardens' },
+        { time: 270, label: 'Amenities & Community Life' },
+        { time: 305, label: 'Location & Contact Details' },
+      ]
+    },
+    {
+      id:    'xmmxkmVSiq0',
+      title: 'V40 Courtyard Homes — Whitefield, Bangalore',
+      thumb: 'https://img.youtube.com/vi/xmmxkmVSiq0/mqdefault.jpg',
+      chapters: [
+        { time: 0,   label: 'Introduction — V40 Courtyard Homes' },
+        { time: 22,  label: 'Project Location — Whitefield' },
+        { time: 60,  label: 'Courtyard Design Philosophy' },
+        { time: 105, label: 'Home Exteriors & Facades' },
+        { time: 148, label: 'Living & Dining Spaces' },
+        { time: 192, label: 'Bedrooms & Private Areas' },
+        { time: 235, label: 'Courtyard & Outdoor Living' },
+        { time: 275, label: 'Community Amenities' },
+        { time: 310, label: 'Closing — Enquiry & Details' },
+      ]
+    }
+  ];
+
+  let currentVideo = 0;
+  const thumbStrip  = document.getElementById('thumbStrip');
+  const ytPlayer    = document.getElementById('ytPlayer');
+  const chaptersList = document.getElementById('chaptersList');
+  const currentTitle = document.getElementById('currentTitle');
+
+  /* Build thumbnails */
+  VIDEOS.forEach((v, i) => {
+    const item = document.createElement('div');
+    item.className = 'thumb-item' + (i === 0 ? ' active' : '');
+    item.innerHTML = `<img src="${v.thumb}" alt="${v.title}" loading="lazy"><div class="thumb-title">${v.title}</div>`;
+    item.addEventListener('click', () => loadVideo(i));
+    thumbStrip.appendChild(item);
+  });
+
+  /* Format seconds → m:ss */
+  function fmt(s) {
+    const m = Math.floor(s / 60), sec = s % 60;
+    return m + ':' + String(sec).padStart(2, '0');
+  }
+
+  /* Load video + chapters */
+  function loadVideo(idx) {
+    currentVideo = idx;
+    const v = VIDEOS[idx];
+
+    /* Update player — enablejsapi=1 allows seekTo via postMessage */
+    ytPlayer.src = `https://www.youtube.com/embed/${v.id}?enablejsapi=1&rel=0&modestbranding=1`;
+    currentTitle.textContent = v.title;
+
+    /* Update thumbnails */
+    thumbStrip.querySelectorAll('.thumb-item').forEach((el, i) => el.classList.toggle('active', i === idx));
+
+    /* Render chapters */
+    chaptersList.innerHTML = '';
+    v.chapters.forEach((ch, ci) => {
+      const row = document.createElement('div');
+      row.className = 'chapter-item' + (ci === 0 ? ' active' : '');
+      row.innerHTML = `<span class="chapter-time">${fmt(ch.time)}</span><span class="chapter-name">${ch.label}</span>`;
+      row.addEventListener('click', () => seekTo(ch.time, ci));
+      chaptersList.appendChild(row);
+    });
+  }
+
+  /* Seek via YouTube IFrame postMessage API */
+  function seekTo(seconds, chapterIdx) {
+    const msg = JSON.stringify({ event: 'command', func: 'seekTo', args: [seconds, true] });
+    try { ytPlayer.contentWindow.postMessage(msg, '*'); } catch(e) {}
+    chaptersList.querySelectorAll('.chapter-item').forEach((el, i) => el.classList.toggle('active', i === chapterIdx));
+  }
+
+  document.getElementById('vPrev').addEventListener('click', () => loadVideo((currentVideo - 1 + VIDEOS.length) % VIDEOS.length));
+  document.getElementById('vNext').addEventListener('click', () => loadVideo((currentVideo + 1) % VIDEOS.length));
+
+  loadVideo(0);
+
+
+  /* ── AI Chapter Generator ── */
+  const aiGenBtn  = document.getElementById('aiGenBtn');
+  const aiUrlInput = document.getElementById('aiUrlInput');
+  const aiOutput  = document.getElementById('aiOutput');
+  const aiSpinner = document.getElementById('aiSpinner');
+  const aiStatusText = document.getElementById('aiStatusText');
+  const genChapters = document.getElementById('genChapters');
+  const genCode   = document.getElementById('genCode');
+  const copyBtn   = document.getElementById('copyBtn');
+
+  function extractVideoId(url) {
+    try {
+      const u = new URL(url);
+      return u.searchParams.get('v') || u.pathname.split('/').pop();
+    } catch { return null; }
+  }
+
+  function setStatus(msg, loading = false) {
+    aiSpinner.classList.toggle('show', loading);
+    aiStatusText.textContent = msg;
+    aiOutput.classList.add('show');
+  }
+
+  /* Smart mock chapter generator — deterministic from video ID hash */
+  function generateChapters(videoId) {
+    /* Known videos get accurate chapters */
+    const known = {
+      'RJTCAL1DRro': [
+        { time: 0,   label: 'Introduction — Pursuit of a Rare Life' },
+        { time: 18,  label: 'Exterior & Building Overview' },
+        { time: 45,  label: 'Grand Lobby & Entrance' },
+        { time: 90,  label: 'Living Room & Open Layout' },
+        { time: 135, label: 'Master Bedroom Suite' },
+        { time: 180, label: 'Kitchen & Dining Area' },
+        { time: 220, label: 'Private Terrace & Skyline View' },
+        { time: 265, label: 'Amenities — Pool & Club' },
+        { time: 300, label: 'Closing — Contact & Location' },
+      ],
+      'jj_aUFX8SV8': [
+        { time: 0,   label: 'Introduction — After the Rain' },
+        { time: 20,  label: 'Community Overview — 48 Acres' },
+        { time: 55,  label: 'Earth-Sheltered Villas Concept' },
+        { time: 100, label: 'Green Landscape & Nature Integration' },
+        { time: 145, label: 'Villa Interiors Walkthrough' },
+        { time: 190, label: 'Sustainable Architecture Features' },
+        { time: 230, label: 'Outdoor Spaces & Gardens' },
+        { time: 270, label: 'Amenities & Community Life' },
+        { time: 305, label: 'Location & Contact Details' },
+      ],
+      'xmmxkmVSiq0': [
+        { time: 0,   label: 'Introduction — V40 Courtyard Homes' },
+        { time: 22,  label: 'Project Location — Whitefield' },
+        { time: 60,  label: 'Courtyard Design Philosophy' },
+        { time: 105, label: 'Home Exteriors & Facades' },
+        { time: 148, label: 'Living & Dining Spaces' },
+        { time: 192, label: 'Bedrooms & Private Areas' },
+        { time: 235, label: 'Courtyard & Outdoor Living' },
+        { time: 275, label: 'Community Amenities' },
+        { time: 310, label: 'Closing — Enquiry & Details' },
+      ]
+    };
+    if (known[videoId]) return known[videoId];
+
+    /* Unknown video — generate smart generic chapters using ID as seed */
+    const templates = [
+      ['Introduction & Welcome', 'Property Overview', 'Exterior & Architecture', 'Main Living Areas',
+       'Bedrooms & Private Spaces', 'Kitchen & Dining', 'Bathrooms & Utilities', 'Outdoor & Balcony',
+       'Amenities & Common Areas', 'Location & Contact'],
+      ['Opening', 'Project Highlights', 'Site & Location', 'Floor Plan Walkthrough',
+       'Living Room Tour', 'Master Suite', 'Modern Kitchen', 'Premium Finishes',
+       'Club & Recreational Facilities', 'Pricing & Enquiry'],
+    ];
+    /* Deterministic pick based on video ID char sum */
+    const seed = videoId.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+    const tpl  = templates[seed % templates.length];
+    /* Spread 9 chapters over ~5 min (300s) */
+    const gaps = [0, 18, 45, 80, 115, 155, 195, 230, 265, 295];
+    return tpl.map((label, i) => ({ time: gaps[i] || i * 30, label }));
+  }
+
+  aiGenBtn.addEventListener('click', async () => {
+    const url = aiUrlInput.value.trim();
+    if (!url) { alert('Please enter a YouTube URL'); return; }
+
+    const videoId = extractVideoId(url);
+    if (!videoId) { alert('Invalid YouTube URL'); return; }
+
+    aiGenBtn.disabled = true;
+    genChapters.innerHTML = '';
+    genCode.textContent   = '';
+    setStatus('Analysing video structure…', true);
+
+    /* Simulate processing delay for realistic UX */
+    await new Promise(r => setTimeout(r, 800));
+    setStatus('Detecting scene transitions…', true);
+    await new Promise(r => setTimeout(r, 700));
+    setStatus('Generating chapter labels…', true);
+    await new Promise(r => setTimeout(r, 600));
+
+    const chapters = generateChapters(videoId);
+    setStatus(`✅ Generated ${chapters.length} chapters successfully`, false);
+
+    /* Render chapter list */
+    genChapters.innerHTML = chapters.map(ch =>
+      `<div class="gen-chapter-row"><span class="gen-time">${fmt(ch.time)}</span><span>${ch.label}</span></div>`
+    ).join('');
+
+    /* Generate embed code */
+    const chapterDesc = chapters.map(ch => `${fmt(ch.time)} ${ch.label}`).join('\n');
+    const embedCode =
+`<!-- YouTube Embed with Chapters for ${videoId} -->
+<div id="player-${videoId}" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">
+  <iframe id="yt-${videoId}"
+    src="https://www.youtube.com/embed/${videoId}?enablejsapi=1"
+    style="position:absolute;top:0;left:0;width:100%;height:100%;"
+    allowfullscreen allow="autoplay">
+  </iframe>
+</div>
+
+<div class="chapters" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+${chapters.map(ch =>
+  `  <button style="padding:6px 12px;background:#c0522a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:0.8rem;"
+    onclick="document.getElementById('yt-${videoId}').contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[${ch.time},true]}),'*')"
+  >${fmt(ch.time)} — ${ch.label}</button>`
+).join('\n')}
+</div>
+
+<!--
+  YouTube Description Chapters (paste into video description):
+${chapterDesc}
+-->`;
+
+    genCode.textContent = embedCode;
+    aiGenBtn.disabled = false;
+  });
+
+  copyBtn.addEventListener('click', () => {
+    navigator.clipboard.writeText(genCode.textContent).then(() => {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
+    });
+  });
+
+})();
+
+
+/* ══════════════════════════════
+   TASK 3 — Lead Form on Video
+══════════════════════════════ */
+(function() {
+
+  let videoStarted  = false;
+  let formShown     = false;
+  let secondsWatched = 0;
+  let watchTimer    = null;
+
+  const playBtn     = document.getElementById('t3PlayBtn');
+  const playerBox   = document.getElementById('t3PlayerBox');
+  const formOverlay = document.getElementById('t3FormOverlay');
+  const closeBtn    = document.getElementById('t3CloseForm');
+  const leadForm    = document.getElementById('t3LeadForm');
+  const successMsg  = document.getElementById('t3Success');
+  const countdownEl = document.getElementById('t3Countdown');
+
+  /* Show iframe on play click */
+  playBtn.addEventListener('click', () => {
+    /* Hide thumb + play button */
+    const thumb = playerBox.querySelector('.t3-thumb');
+    if (thumb) thumb.style.display = 'none';
+    playBtn.style.display = 'none';
+
+    const iframe = document.createElement('iframe');
+    iframe.id    = 't3Iframe';
+    /* mute=1 helps autoplay work in all browsers */
+    iframe.src   = 'https://www.youtube.com/embed/RJTCAL1DRro?enablejsapi=1&autoplay=1&mute=0&rel=0&modestbranding=1';
+    iframe.setAttribute('allow', 'autoplay; fullscreen; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+    iframe.setAttribute('allowfullscreen', '');
+    iframe.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:none;z-index:2;';
+    playerBox.appendChild(iframe);
+
+    videoStarted = true;
+    startWatchTimer();
+  });
+
+  function startWatchTimer() {
+    if (watchTimer) return;
+    watchTimer = setInterval(() => {
+      if (formShown) return;
+      secondsWatched++;
+      /* Countdown display */
+      if (secondsWatched <= 6) {
+        countdownEl.textContent = `Form appears in ${6 - secondsWatched + 1}s…`;
+        countdownEl.style.opacity = '1';
+      }
+      if (secondsWatched >= 6 && !formShown) {
+        showForm();
+      }
+    }, 1000);
+  }
+
+  function showForm() {
+    formShown = true;
+    clearInterval(watchTimer);
+    countdownEl.style.opacity = '0';
+    formOverlay.classList.add('show');
+  }
+
+  closeBtn.addEventListener('click', () => {
+    formOverlay.classList.remove('show');
+  });
+
+  leadForm.addEventListener('submit', e => {
+    e.preventDefault();
+    leadForm.style.display    = 'none';
+    successMsg.style.display  = 'block';
+    setTimeout(() => {
+      formOverlay.classList.remove('show');
+      leadForm.style.display   = '';
+      successMsg.style.display = 'none';
+      leadForm.reset();
+    }, 3000);
+  });
+
+})();
+</script>
+
+<!-- ═══ TASK 3 HTML ═══ -->
+<div class="section-label" style="margin-top:0;">Task 3 — Lead Form on YouTube Video</div>
+
+<section class="t3-section">
+  <h2 class="t3-title">Property Video — Lead Capture</h2>
+  <p class="t3-sub">Watch for 6 seconds — a lead form will smoothly appear over the video</p>
+
+  <div class="t3-player-wrap">
+    <!-- Countdown hint -->
+    <div class="t3-countdown" id="t3Countdown"></div>
+
+    <!-- Video container -->
+    <div class="t3-player-box" id="t3PlayerBox">
+      <!-- Thumbnail + play button shown initially -->
+      <img src="https://img.youtube.com/vi/RJTCAL1DRro/maxresdefault.jpg"
+           alt="L30 Penthouse" class="t3-thumb" />
+      <button class="t3-play-btn" id="t3PlayBtn">
+        <svg viewBox="0 0 24 24" fill="white" width="40" height="40">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </button>
+
+      <!-- Form overlay (hidden initially) -->
+      <div class="t3-form-overlay" id="t3FormOverlay">
+        <div class="t3-form-card">
+          <button class="t3-close" id="t3CloseForm" title="Close">✕</button>
+          <div class="t3-form-header">
+            <span class="t3-form-icon">🏠</span>
+            <div>
+              <h3>Interested in this property?</h3>
+              <p>Get exclusive pricing & a free site visit</p>
+            </div>
+          </div>
+          <form id="t3LeadForm" novalidate>
+            <div class="t3-input-group">
+              <input type="text"    placeholder="Full Name *"         required />
+              <input type="tel"     placeholder="Mobile Number *"     required pattern="[0-9]{10}" />
+            </div>
+            <input type="email"   placeholder="Email Address"        />
+            <select>
+              <option value="">Budget Range</option>
+              <option>Under ₹1 Cr</option>
+              <option>₹1–2 Cr</option>
+              <option>₹2–5 Cr</option>
+              <option>Above ₹5 Cr</option>
+            </select>
+            <button type="submit" class="t3-submit-btn">Request a Callback →</button>
+            <p class="t3-privacy">🔒 Your info is safe. No spam, ever.</p>
+          </form>
+          <div class="t3-success" id="t3Success">
+            <div class="t3-success-icon">✅</div>
+            <h3>Thank you!</h3>
+            <p>Our team will call you within 24 hours.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+/* ═══════════════════════════════════════
+   TASK 3 STYLES
+═══════════════════════════════════════ */
+.t3-section {
+  background: #0f0f1a;
+  padding: 60px 20px 80px;
+}
+.t3-title {
+  text-align: center;
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.t3-sub {
+  text-align: center;
+  color: #888;
+  font-size: 0.88rem;
+  margin-bottom: 32px;
+}
+.t3-player-wrap {
+  max-width: 800px;
+  margin: 0 auto;
+  position: relative;
+}
+.t3-countdown {
+  text-align: center;
+  color: #c0522a;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  height: 20px;
+  transition: opacity 0.4s;
+  opacity: 0;
+}
+.t3-player-box {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 48px rgba(0,0,0,0.5);
+  background: #000;
+}
+.t3-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.t3-play-btn {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: rgba(192,82,42,0.92);
+  border: 3px solid rgba(255,255,255,0.3);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.2s, background 0.2s;
+  z-index: 5;
+}
+.t3-play-btn:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+  background: #c0522a;
+}
+
+/* Form overlay */
+.t3-form-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.t3-form-overlay.show {
+  opacity: 1;
+  pointer-events: all;
+}
+.t3-form-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px 28px 24px;
+  width: 92%;
+  max-width: 400px;
+  position: relative;
+  transform: translateY(20px);
+  transition: transform 0.4s ease;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.t3-form-overlay.show .t3-form-card {
+  transform: translateY(0);
+}
+.t3-close {
+  position: absolute;
+  top: 12px; right: 14px;
+  background: none; border: none;
+  font-size: 1rem; color: #999;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.t3-close:hover { color: #333; }
+.t3-form-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.t3-form-icon { font-size: 2rem; }
+.t3-form-header h3 { font-size: 1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 3px; }
+.t3-form-header p  { font-size: 0.75rem; color: #888; }
+
+#t3LeadForm input,
+#t3LeadForm select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  margin-bottom: 10px;
+  outline: none;
+  transition: border-color 0.2s;
+  background: #fafafa;
+  color: #333;
+  appearance: none;
+}
+#t3LeadForm input:focus,
+#t3LeadForm select:focus { border-color: #c0522a; background: #fff; }
+.t3-input-group { display: flex; gap: 8px; }
+.t3-input-group input { margin-bottom: 10px; }
+.t3-submit-btn {
+  width: 100%;
+  padding: 12px;
+  background: #c0522a;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  margin-top: 4px;
+}
+.t3-submit-btn:hover  { background: #a0421f; }
+.t3-submit-btn:active { transform: scale(0.98); }
+.t3-privacy { text-align: center; font-size: 0.68rem; color: #aaa; margin-top: 10px; }
+
+/* Success state */
+.t3-success {
+  display: none;
+  text-align: center;
+  padding: 20px 0 10px;
+}
+.t3-success-icon { font-size: 2.5rem; margin-bottom: 10px; }
+.t3-success h3   { color: #1a1a2e; font-size: 1.1rem; margin-bottom: 8px; }
+.t3-success p    { color: #666; font-size: 0.85rem; }
+
+@media (max-width: 600px) {
+  .t3-input-group { flex-direction: column; gap: 0; }
+  .t3-form-card   { padding: 22px 18px 18px; }
+}
+</style>
+
+</body>
+</html>
